@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Trợ lý thuế hộ kinh doanh</title>
+<meta name="claude:search" content="Ứng dụng tính thuế GTGT và TNCN cho hộ kinh doanh Việt Nam. Nhập doanh thu, chi phí, ngành nghề để xem số thuế, từng bước tính, so sánh hai cách tính Có bảng tình huống kiểm thử.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Bố cục: phiếu nhập bên trái, bảng tính thuế bên phải, kiểm thử và căn cứ ở dưới */
+:root{--bg:#eef1f5;--card:#fff;--fg:#17213a;--mut:#5a657c;--line:#cdd4e0;--ink:#1f3f8f;--on:#fff;--stamp:#b3261e;--soft:#e6ecf8;--ok:#176b45;--hero:#1f3f8f;--cost:#8fa3c9;--gold:#f2b632;--f:"Be Vietnam Pro",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141d;--card:#181e2b;--fg:#e7ebf5;--mut:#9aa5bd;--line:#323b4f;--ink:#90aef5;--on:#10141d;--stamp:#ff8a80;--soft:#222c45;--ok:#6fd3a3;--hero:#1a2a55;--cost:#5f7199;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141d;--card:#181e2b;--fg:#e7ebf5;--mut:#9aa5bd;--line:#323b4f;--ink:#90aef5;--on:#10141d;--stamp:#ff8a80;--soft:#222c45;--ok:#6fd3a3;--hero:#1a2a55;--cost:#5f7199;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--f);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+main{max-width:980px;margin:0 auto;display:grid;gap:20px}
+h1{font-size:1.6rem;margin:0;color:var(--ink);line-height:1.3}h2{font-size:1.05rem;margin:0 0 12px}
+p{margin:4px 0}.mut{color:var(--mut);font-size:.87rem}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:start}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
+label{display:block;font-weight:500;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}.check input{width:auto;margin-top:5px}
+button{font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--on);border-radius:4px;padding:8px 14px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.total{font-size:2rem;font-weight:700;color:var(--stamp);font-variant-numeric:tabular-nums;line-height:1.3}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right;vertical-align:top}th:first-child,td:first-child{text-align:left}
+th{font-size:.8rem;color:var(--mut);font-weight:600}
+.note{background:var(--soft);border-radius:4px;padding:10px 12px;margin-top:12px}
+#aiOut{white-space:pre-wrap;margin-top:12px}.ok{color:var(--ok);font-weight:600}.bad{color:var(--stamp);font-weight:600}
+ul{padding-left:18px;margin:0}
+.hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:center;background:var(--hero);color:#fff;border-radius:8px;padding:28px}
+.hero h1{color:#fff;font-size:1.9rem}.hero p{color:#dbe5ff;margin:8px 0 0}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.75rem;font-weight:600;color:var(--gold)!important;margin:0 0 6px!important}
+.steps{display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:16px 0 0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.steps li::before{content:counter(s) ". ";font-weight:700;color:var(--gold)}
+.hero-art{width:100%;max-width:260px;height:auto;justify-self:center}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr);padding:22px 18px}.hero-art{max-width:200px}}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--soft);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:600;margin-bottom:6px}
+.barwrap{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);margin:10px 0 6px}
+.barwrap span{display:block;height:100%;transition:width .3s}.sg{background:var(--ink)}.st{background:var(--gold)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;margin:0}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.wide{min-width:560px}.wide td:first-child{min-width:190px}
+footer{text-align:center;padding:4px 0 8px}
+.hero{position:relative;overflow:hidden}.hero>div,.hero>svg{position:relative}
+.hero::before{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(242,182,50,.28),transparent 65%);animation:glow 6s ease-in-out infinite alternate}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--gold);opacity:0;animation:floatup 5s linear infinite}
+.s1{left:62%;bottom:16%}.s2{left:76%;bottom:12%;animation-delay:1.3s}.s3{left:88%;bottom:20%;animation-delay:2.6s}.s4{left:70%;bottom:10%;animation-delay:3.7s}
+.coins{animation:bob 3s ease-in-out infinite alternate}
+.badge{transform-box:fill-box;transform-origin:center;animation:wig 3.5s ease-in-out infinite}
+@keyframes glow{to{transform:scale(1.25);opacity:.6}}
+@keyframes floatup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-80px) scale(1);opacity:0}}
+@keyframes bob{to{transform:translateY(-4px)}}
+@keyframes wig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.hero,main>section,.two>section{animation:rise .5s ease both}.two>section+section{animation-delay:.08s}main>section{animation-delay:.15s}
+section{transition:box-shadow .2s}section:hover{box-shadow:0 6px 18px rgba(31,63,143,.14)}
+tbody tr:hover td{background:var(--soft)}
+button{transition:transform .1s,filter .15s}button:hover:not(:disabled){filter:brightness(1.12)}button:active:not(:disabled){transform:scale(.97)}
+.ok{display:inline-block;animation:pop .4s ease}
+.sub{font-size:.95rem;margin:18px 0 8px}.splitrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:130px;height:130px;flex:none}.donut circle{fill:none;stroke-width:4;transition:stroke-dasharray .6s ease,stroke-dashoffset .6s ease}
+.donut .ring{stroke:var(--soft)}.dC{stroke:var(--cost)}.dT{stroke:var(--stamp)}.dR{stroke:var(--ok)}
+.donut text{fill:var(--fg);text-anchor:middle;font-family:var(--f)}
+.lg3{list-style:none;padding:0;margin:0;font-size:.88rem;display:grid;gap:6px;min-width:0}.lg3 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div>
+<p class="eyebrow">Kỳ tính thuế 2026–2027</p>
+<h1>Trợ lý thuế hộ kinh doanh</h1>
+<p>Nhập ngành nghề, doanh thu và chi phí. Ứng dụng tính thuế GTGT, TNCN và chỉ rõ từng bước. Bản mẫu học tập, số đang hiện là ví dụ.</p>
+<ol class="steps"><li>Chọn ngành</li><li>Nhập số</li><li>Đọc kết quả</li></ol>
+</div>
+<svg class="hero-art" viewBox="0 0 220 170" role="img" aria-label="Cửa hàng nhỏ có tấm biển, hóa đơn và chồng đồng xu">
+<rect x="10" y="150" width="200" height="6" rx="3" fill="#ffffff" fill-opacity=".25"/>
+<rect x="40" y="72" width="112" height="78" fill="#ffffff"/>
+<rect x="34.0" y="48" width="20.5" height="24" fill="#f2b632"/><circle cx="44.25" cy="72" r="10.25" fill="#f2b632"/><rect x="54.5" y="48" width="20.5" height="24" fill="#ffffff"/><circle cx="64.75" cy="72" r="10.25" fill="#ffffff"/><rect x="75.0" y="48" width="20.5" height="24" fill="#f2b632"/><circle cx="85.25" cy="72" r="10.25" fill="#f2b632"/><rect x="95.5" y="48" width="20.5" height="24" fill="#ffffff"/><circle cx="105.75" cy="72" r="10.25" fill="#ffffff"/><rect x="116.0" y="48" width="20.5" height="24" fill="#f2b632"/><circle cx="126.25" cy="72" r="10.25" fill="#f2b632"/><rect x="136.5" y="48" width="20.5" height="24" fill="#ffffff"/><circle cx="146.75" cy="72" r="10.25" fill="#ffffff"/>
+<rect x="58" y="22" width="76" height="20" rx="4" fill="#ffffff"/><text x="96" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#1f3f8f" font-family="sans-serif">TẠP HÓA</text>
+<rect x="52" y="92" width="46" height="36" rx="2" fill="#cfe0ff"/><path d="M75 92v36M52 110h46" stroke="#ffffff" stroke-width="3"/>
+<rect x="110" y="92" width="32" height="58" rx="2" fill="#1f3f8f"/><circle cx="136" cy="122" r="2" fill="#f2b632"/>
+<g transform="rotate(8 180 100)"><rect x="160" y="64" width="38" height="58" rx="3" fill="#ffffff"/><rect x="166" y="78" width="26" height="3" rx="1.5" fill="#9db3e6"/><rect x="166" y="86" width="20" height="3" rx="1.5" fill="#9db3e6"/><rect x="166" y="94" width="26" height="3" rx="1.5" fill="#9db3e6"/><rect x="166" y="106" width="16" height="4" rx="2" fill="#1f3f8f"/></g>
+<g class="badge"><circle cx="172" cy="62" r="14" fill="#f2b632"/><text x="172" y="67" text-anchor="middle" font-size="15" font-weight="700" fill="#1f3f8f" font-family="sans-serif">%</text></g>
+<g class="coins" stroke="#c78f12" stroke-width="1.5" fill="#f2b632"><ellipse cx="186" cy="146" rx="18" ry="6"/><ellipse cx="186" cy="139" rx="18" ry="6"/><ellipse cx="186" cy="132" rx="18" ry="6"/></g>
+</svg>
+<span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
+</header>
+<div class="two">
+<section>
+<h2>Thông tin hộ kinh doanh</h2>
+<div id="aiPick" hidden>
+<label for="desc">Mô tả việc kinh doanh (AI chọn ngành)</label>
+<textarea id="desc" rows="2" placeholder="Ví dụ: tôi mở quán bán cà phê"></textarea>
+<p><button class="alt" id="pickBtn">AI chọn ngành</button></p><p class="mut" id="pickMsg" aria-live="polite"></p>
+</div>
+<label for="nganh">Ngành nghề</label><select id="nganh"></select>
+<label for="nam">Năm tính thuế</label><select id="nam"><option>2026</option><option>2027</option></select>
+<label for="dt">Doanh thu cả năm (đồng)</label><input id="dt" inputmode="numeric" value="1.800.000.000">
+<label for="cp">Chi phí được trừ cả năm (đồng)</label><input id="cp" inputmode="numeric" value="1.500.000.000">
+<label class="check"><input type="checkbox" id="giam" checked><span>Hàng hóa, dịch vụ được giảm 20% tỷ lệ GTGT (chỉ trong năm 2026)</span></label>
+</section>
+<section aria-live="polite">
+<h2>Kết quả</h2><div class="chip" id="chip"></div>
+<p class="mut">Tổng thuế phải nộp cả năm</p><div class="total" id="tong"></div>
+<div id="bar" hidden><div class="barwrap" aria-hidden="true"><span class="sg" id="sg"></span><span class="st" id="st"></span></div>
+<p class="legend"><span><i class="sg"></i>GTGT <b id="lgG"></b></span><span><i class="st"></i>TNCN <b id="lgT"></b></span></p>
+<p class="mut" id="rate"></p></div>
+<p id="ketLuan"></p>
+<div class="scroll"><table><thead><tr><th>Khoản thuế</th><th>Cách tính</th><th>Số tiền (đ)</th></tr></thead><tbody id="ct"></tbody></table></div>
+<div class="note" id="soSanh"></div>
+<div id="split" hidden><h3 class="sub">Doanh thu dùng vào đâu</h3><div class="splitrow">
+<svg class="donut" viewBox="0 0 36 36" role="img" aria-label="Biểu đồ tròn chia doanh thu thành chi phí, thuế và phần còn lại"><g transform="rotate(-90 18 18)"><circle class="ring" cx="18" cy="18" r="15.9155" pathLength="100"/><circle class="dC" id="dC" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="0 100"/><circle class="dT" id="dT" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="0 100"/><circle class="dR" id="dR" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="0 100"/></g><text x="18" y="18.5" font-size="6" font-weight="700" id="dTxt"></text><text x="18" y="23.5" font-size="3" style="fill:var(--mut)">giữ lại</text></svg>
+<ul class="lg3"><li><i style="background:var(--cost)"></i>Chi phí <b id="pC"></b></li><li><i style="background:var(--stamp)"></i>Thuế <b id="pT"></b></li><li><i style="background:var(--ok)"></i>Còn lại sau thuế <b id="pR"></b></li></ul></div></div>
+<div id="aiBox" hidden><p style="margin-top:14px"><button id="aiBtn">AI giải thích kết quả</button></p><div id="aiOut" aria-live="polite"></div></div>
+<p class="mut" id="noAI">Bản web này không có phần AI. Phần AI chỉ chạy trong bản mở trên Claude.</p>
+</section>
+</div>
+<section>
+<h2>Đánh giá: tình huống kiểm thử</h2>
+<p class="mut">Cột "Tính tay" là đáp án mẫu. Hãy tự tính lại rồi sửa số trong ô nếu khác. Ứng dụng sẽ đối chiếu.</p>
+<div class="scroll"><table class="wide"><thead><tr><th>Tình huống (năm 2026)</th><th>Tính tay (đ)</th><th>Ứng dụng (đ)</th><th>Đối chiếu</th></tr></thead><tbody id="test"></tbody></table></div>
+<p id="tyle"></p>
+</section>
+<section>
+<h2>Quy định đang dùng</h2>
+<ul>
+<li>Doanh thu năm từ 1 tỷ đồng trở xuống: không nộp GTGT, TNCN nhưng vẫn phải thông báo doanh thu (Nghị định 68/2026, sửa bởi Nghị định 141/2026).</li>
+<li>GTGT = toàn bộ doanh thu × tỷ lệ theo ngành.</li>
+<li>TNCN cách 1: (doanh thu − 1 tỷ) × tỷ lệ theo ngành, chỉ khi doanh thu đến 3 tỷ.</li>
+<li>TNCN cách 2: (doanh thu − chi phí) × 15% (đến 3 tỷ), 17% (đến 50 tỷ), 20% (trên 50 tỷ).</li>
+<li>Cho thuê nhà, mặt bằng: TNCN luôn là (doanh thu − 1 tỷ) × 5%.</li>
+<li>Giảm 30% thuế TNCN khi doanh thu không quá 10 tỷ, năm 2026 và 2027.</li>
+<li>Giảm 20% tỷ lệ GTGT theo Nghị quyết 204/2025, đến hết 31/12/2026.</li>
+</ul>
+<p class="mut">Chưa xử lý: nhiều ngành cùng lúc, đại lý xổ số hoặc bảo hiểm, hạn nộp, điều kiện đổi phương pháp giữa các năm. Đối chiếu văn bản gốc trước khi nộp bài.</p>
+</section>
+<footer class="mut">Bản mẫu học tập. Số liệu theo Nghị định 68/2026 và 141/2026, cần đối chiếu văn bản gốc.</footer>
+</main>
+<script>
+const N={hh:["Phân phối, bán hàng hóa",1,.5],dv:["Dịch vụ, xây dựng không bao thầu vật liệu",5,2],sx:["Sản xuất, vận tải, ăn uống, xây dựng có bao thầu",3,1.5],nha:["Cho thuê nhà, mặt bằng",5,5],so:["Nội dung số, quảng cáo số",5,5],khac:["Hoạt động kinh doanh khác",2,1]};
+const $=id=>document.getElementById(id), TY=1e9;
+const vnd=n=>Math.round(n).toLocaleString("vi-VN");
+const pct=n=>String(+n.toFixed(2)).replace(".",",")+"%";
+const num=s=>Number(String(s).replace(/\D/g,""))||0;
+function tinh(k,nam,dt,cp,giam){
+  const [ten,g,p]=N[k], mien=dt<=TY;
+  const rg=g*(giam&&nam==2026?0.8:1), vat=mien?0:dt*rg/100;
+  const gi=dt<=10*TY?0.7:1, ts=dt<=3*TY?15:dt<=50*TY?17:20;
+  const c1=(mien||(dt>3*TY&&k!=="nha"))?null:(dt-TY)*p/100*gi;
+  const c2=(mien||k==="nha")?null:Math.max(0,dt-cp)*ts/100*gi;
+  const dung=c1===null?2:c2===null?1:(c1<=c2?1:2);
+  const tncn=mien?0:dung===1?c1:c2;
+  return {ten,p,rg,vat,gi,ts,c1,c2,dung,tncn,mien,tong:vat+tncn};
+}
+const ICON={hh:"M6 8h12l-1 12H7L6 8z M9 8a3 3 0 0 1 6 0",dv:"M4 8h16v11H4z M9 8V6h6v2 M4 13h16",sx:"M3 20V10l6 4v-4l6 4V6h3v14z",nha:"M4 11l8-7 8 7 M6 10v10h12V10 M10 20v-5h4v5",so:"M4 5h16v11H4z M9 20h6 M12 16v4",khac:"M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"};
+let cid;const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function countTo(el,to){cancelAnimationFrame(cid);const from=el._v??0;el._v=to;if(RM||from===to){el.textContent=vnd(to)+" đ";return}const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/500),e=1-Math.pow(1-k,3);el.textContent=vnd(from+(to-from)*e)+" đ";if(k<1)cid=requestAnimationFrame(step)};cid=requestAnimationFrame(step)}
+const pf=n=>n.toFixed(1).replace(".",",")+"%";
+let cur;
+function render(){
+  const k=$("nganh").value,nam=+$("nam").value,dt=num($("dt").value),cp=num($("cp").value);
+  const r=tinh(k,nam,dt,cp,$("giam").checked); cur={...r,nam,dt,cp};
+  countTo($("tong"),r.tong);
+  $("split").hidden=dt<=0;
+  if(dt>0){const cc=Math.min(cp,dt),tt=Math.min(r.tong,dt-cc),pc=cc/dt*100,pt=tt/dt*100,pr=100-pc-pt;
+    const set=(id,a,o)=>{$(id).setAttribute("stroke-dasharray",a+" "+(100-a));$(id).setAttribute("stroke-dashoffset",-o)};
+    set("dC",pc,0);set("dT",pt,pc);set("dR",pr,pc+pt);
+    $("dTxt").textContent=pf(pr);$("pC").textContent=pf(pc);$("pT").textContent=pf(pt);$("pR").textContent=pf(pr)}
+  $("chip").innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICON[k]+'"/></svg><span>'+r.ten+'</span>';
+  $("bar").hidden=r.tong<=0;
+  if(r.tong>0){const a=r.vat/r.tong*100;$("sg").style.width=a+"%";$("st").style.width=(100-a)+"%";$("lgG").textContent=vnd(r.vat)+" đ";$("lgT").textContent=vnd(r.tncn)+" đ";$("rate").textContent="Cứ 100 đồng doanh thu, hộ phải nộp "+(r.tong/dt*100).toFixed(2).replace(".",",")+" đồng thuế."}
+  $("ketLuan").textContent=r.mien?"Không phải nộp thuế GTGT và TNCN. Vẫn cần thông báo doanh thu với cơ quan thuế.":"Doanh thu trên 1 tỷ đồng nên phải nộp cả hai loại thuế.";
+  const giamTxt=r.gi<1?" × 70% (đã giảm 30%)":"";
+  const tn=r.mien?"Không phát sinh":r.dung===1?`(${vnd(dt)} − 1.000.000.000) × ${pct(r.p)}${giamTxt}`:`(${vnd(dt)} − ${vnd(cp)}) × ${r.ts}%${giamTxt}`;
+  $("ct").innerHTML=`<tr><td>GTGT</td><td>${r.mien?"Không chịu thuế":vnd(dt)+" × "+pct(r.rg)}</td><td>${vnd(r.vat)}</td></tr><tr><td>TNCN</td><td>${tn}</td><td>${vnd(r.tncn)}</td></tr>`;
+  const s=$("soSanh"); s.hidden=r.mien;
+  s.textContent=r.c1!==null&&r.c2!==null?`Thuế TNCN theo doanh thu: ${vnd(r.c1)} đ. Theo lợi nhuận: ${vnd(r.c2)} đ. Đang chọn cách ${r.dung} vì số thuế thấp hơn. Cách 2 cần chứng từ chi phí hợp lệ.`:r.c2===null?"Cho thuê nhà, mặt bằng chỉ tính theo tỷ lệ trên doanh thu.":"Doanh thu trên 3 tỷ đồng phải tính TNCN theo lợi nhuận.";
+  $("aiOut").textContent="";
+}
+for(const k in N)$("nganh").add(new Option(N[k][0],k));
+["nganh","nam","giam"].forEach(i=>$(i).addEventListener("change",render));
+["dt","cp"].forEach(i=>{$(i).addEventListener("input",render);$(i).addEventListener("blur",e=>e.target.value=vnd(num(e.target.value)))});
+$("nganh").addEventListener("change",()=>{$("giam").checked=["hh","dv","sx"].includes($("nganh").value);render()});
+const T=[["Tạp hóa, DT 900 triệu, CP 700 triệu","hh",9e8,7e8,true,0],["Tạp hóa, DT 1,8 tỷ, CP 1,5 tỷ","hh",18e8,15e8,true,17200000],["Dịch vụ, DT 2 tỷ, CP 1,2 tỷ","dv",2e9,12e8,true,94000000],["Cho thuê nhà, DT 1,2 tỷ","nha",12e8,0,false,67000000],["Bán hàng, DT 5 tỷ, CP 4,6 tỷ","hh",5e9,46e8,true,87600000]];
+T.forEach((t,i)=>{const tr=$("test").insertRow();tr.innerHTML=`<td>${t[0]}</td><td><input id="tay${i}" inputmode="numeric" aria-label="Tính tay tình huống ${i+1}" value="${vnd(t[5])}" style="min-width:120px;text-align:right"></td><td>${vnd(tinh(t[1],2026,t[2],t[3],t[4]).tong)}</td><td id="kq${i}"></td>`;$("tay"+i).addEventListener("input",cham)});
+function cham(){let d=0;T.forEach((t,i)=>{const ok=num($("tay"+i).value)===Math.round(tinh(t[1],2026,t[2],t[3],t[4]).tong);d+=ok;$("kq"+i).textContent=ok?"Khớp":"Lệch";$("kq"+i).className=ok?"ok":"bad"});$("tyle").textContent=`Khớp ${d}/${T.length} tình huống.`}
+render();cham();
+(async()=>{
+  const sample=await window.claude?.use("sample"); if(!sample)return;
+  $("aiBox").hidden=$("aiPick").hidden=false;$("noAI").hidden=true;
+  const loi=e=>e.code==="rate_limited"?"Đang quá tải hoặc hết lượt dùng, thử lại sau.":e.code==="not_granted"?"Bạn chưa cho phép trang dùng Claude.":"AI chưa trả lời được, hãy thử lại.";
+  $("aiBtn").onclick=async()=>{
+    const b=$("aiBtn"),o=$("aiOut");b.disabled=true;o.textContent="Đang soạn...";
+    const c=cur;
+    const data={nam:c.nam,nganh:c.ten,doanhThu:c.dt,chiPhi:c.cp,tyLeGTGT:c.rg,thueGTGT:c.vat,thueTNCN:c.tncn,cachTNCN:c.mien?"không phát sinh":c.dung,cach1:c.c1,cach2:c.c2,tong:c.tong};
+    try{await sample("Giải thích kết quả tính thuế hộ kinh doanh Việt Nam cho sinh viên tài chính, bằng tiếng Việt, văn bản thuần không markdown, tối đa 180 từ. Giữ nguyên số đã tính, không tự tính lại, không thêm quy định ngoài danh sách. Nêu vì sao ra kết quả và một điều chủ hộ cần lưu ý.\nQuy định: "+document.querySelector("main ul").textContent+"\nSố liệu: "+JSON.stringify(data),{onText:({text})=>o.textContent=text})}
+    catch(e){o.textContent=loi(e)}
+    b.disabled=false;
+  };
+  $("pickBtn").onclick=async()=>{
+    const d=$("desc").value.trim(),m=$("pickMsg");if(!d){m.textContent="Hãy nhập mô tả trước.";return}
+    $("pickBtn").disabled=true;m.textContent="Đang phân loại...";
+    try{const x=await sample.json('Chọn đúng một mã ngành thuế cho hộ kinh doanh. Mã: '+Object.entries(N).map(([k,v])=>k+" = "+v[0]).join("; ")+'. Chỉ trả JSON {"ma":"...","lyDo":"một câu tiếng Việt"}. Mô tả: '+d,{modelTier:"quick"});
+      if(!N[x.ma])throw{};$("nganh").value=x.ma;$("nganh").dispatchEvent(new Event("change"));m.textContent=`AI chọn: ${N[x.ma][0]}. ${x.lyDo} Hãy kiểm tra lại.`}
+    catch(e){m.textContent=loi(e)}
+    $("pickBtn").disabled=false;
+  };
+})();
+</script>
+
+</body>
+</html>
